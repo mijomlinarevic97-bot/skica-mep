@@ -1,5 +1,5 @@
 // Skica MEP – delovanje brez interneta
-const V='skica-mep-v5';
+const V='skica-mep-v6';
 const CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
 const EXT=['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V);await c.addAll(CORE);for(const u of EXT){try{await c.add(new Request(u,{mode:'cors'}))}catch(err){}}self.skipWaiting()})()));
