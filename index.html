@@ -45,13 +45,21 @@ button,input,textarea,select{font:inherit;color:inherit}
 <div class="app" id="app">
 <header class="top">
  <button class="ttl" id="projBtn" title="Projekti"><span id="projName">Projekt</span><small id="projSub">Shranjeno na tej napravi</small></button>
+ <div class="tgrp2" id="topTools">
+ <button class="tb th" data-t="select" data-k="select"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span>Izberi</span></button>
+ <button class="tb th" id="multiB" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="1.5" stroke-dasharray="3 2"/><rect x="9" y="9" width="12" height="12" rx="1.5"/></svg><span>Več</span></button>
+ <button class="tb th" data-act="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Zakleni</span></button>
+ <button class="tb th" data-act="unlock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg><span>Odkleni</span></button>
+ <span class="tsepv"></span>
+ <button class="tb th" data-t="text" data-k="text"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Opomba</span></button>
+ <button class="tb th" data-t="photo" data-k="photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Slikaj</span></button>
+ </div>
  <div class="sp"></div>
  <button class="ib" id="undoB" title="Razveljavi"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
  <button class="ib" id="redoB" title="Uveljavi"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
- <button class="ib" id="menuB" title="Meni in pomoč"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
- <button class="ib" id="fsB" title="Cel zaslon"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke-dasharray="0"/><path d="M9 9h6v6H9z"/></svg></button>
  <button class="ib" id="fitB" title="Prikaži vse"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
- <button class="ib pri" id="expB"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Izvoz</span></button>
+ <button class="ib" id="menuB" title="Meni in pomoč"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ <button class="ib" id="fsB" title="Cel zaslon"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M9 9h6v6H9z"/></svg></button>
 </header>
 
 <style>
@@ -59,6 +67,11 @@ button,input,textarea,select{font:inherit;color:inherit}
 .tools.rt{grid-column:3;border-right:0;border-left:1px solid var(--line)}
 .tgrp{font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);text-align:center;padding:2px 0 4px;border-bottom:1px solid var(--line);margin-bottom:2px}
 .tsep{height:1px;background:var(--line);margin:4px 6px}
+.tgrp2{display:flex;gap:4px;align-items:center;margin-left:6px;min-width:0;overflow-x:auto}
+.top .tb.th{flex-direction:row;min-height:40px;padding:0 10px;font-size:13px;gap:6px;color:var(--ink)}
+.top .tb.th svg{width:20px;height:20px}
+.tsepv{width:1px;height:28px;background:var(--line);margin:0 4px;flex:none}
+@media (max-width:1100px){.top .tb.th span{display:none}}
 .tb{border:0;background:none;border-radius:12px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mut);cursor:pointer;min-height:56px}
 .tb svg{width:24px;height:24px}
 .tb[aria-pressed=true]{background:var(--ink);color:var(--chrome)}
@@ -66,17 +79,13 @@ button,input,textarea,select{font:inherit;color:inherit}
 </style>
 <nav class="tools" id="tools">
  <div class="tgrp">Arhitekt.</div>
- <button class="tb" data-t="select"><svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg>Izberi</button>
- <button class="tb" id="multiB" aria-pressed="false" title="Izbor več stvari"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="12" rx="1.5" stroke-dasharray="3 2"/><rect x="9" y="9" width="12" height="12" rx="1.5"/><path d="m12.5 15 2 2 3.5-4"/></svg>Več</button>
+ <button class="tb" data-m="prostor" data-k="draw|cat:Odprtine"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 12h8M14 3v7"/></svg>Prostor</button>
+ <button class="tb" data-cat="Sanitarna oprema" data-k="cat:Sanitarna oprema"><svg viewBox="0 0 24 24"><path d="M5 10h14v2a7 7 0 0 1-14 0z"/><path d="M12 10V5h3"/></svg>Sanitarno</button>
+ <button class="tb" data-cat="Gradbeno" data-k="cat:Gradbeno"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 3l14 18M19 3 5 21"/></svg>Jaški</button>
+ <button class="tb" data-cat="Pohištvo" data-k="cat:Pohištvo"><svg viewBox="0 0 24 24"><path d="M3 12h18v6H3zM5 12V8h14v4M5 18v2M19 18v2"/></svg>Pohištvo</button>
  <div class="tsep"></div>
- <button class="tb" data-t="draw"><svg viewBox="0 0 24 24"><path d="M3 6h18v4H3zM3 14h18v4H3z"/><path d="M7 6v4M13 6v4M10 14v4M16 14v4"/></svg>Stene</button>
- <button class="tb" data-el="okno"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M12 4v16M4 12h16"/></svg>Okno</button>
- <button class="tb" data-el="vrata"><svg viewBox="0 0 24 24"><path d="M5 21V3h9v18"/><path d="M14 3a9 9 0 0 1 6 8"/><circle cx="11" cy="12" r=".8"/></svg>Vrata</button>
- <button class="tb" data-cat="Gradbeno"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="12" cy="12" r="3.5"/></svg>Gradbeno</button>
- <button class="tb" data-t="under"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>Podloga</button>
- <div class="tsep"></div>
- <button class="tb" data-t="photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotka</button>
- <button class="tb" data-t="text"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Opomba</button>
+ <button class="tb" data-t="under" data-k="under"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>Podloga</button>
+ <button class="tb" id="expB"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Izvozi</button>
 </nav>
 
 <style>
@@ -152,11 +161,12 @@ input[type=range]{width:100%;accent-color:var(--acc);padding:0!important;border:
 </style>
 <nav class="tools rt" id="tools2">
  <div class="tgrp">Strojn.</div>
- <button class="tb" data-cat="Ogrevanje in hlajenje"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="1"/><path d="M7 8v9M11 8v9M15 8v9M19 8v9"/></svg>Ogrevanje</button>
- <button class="tb" data-cat="Sanitarna oprema"><svg viewBox="0 0 24 24"><path d="M5 10h14v2a7 7 0 0 1-14 0z"/><path d="M12 10V5h3"/></svg>Sanitarno</button>
- <button class="tb" data-cat="Strojnica"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/><circle cx="12" cy="17" r="1.5"/></svg>Strojnica</button>
+ <button class="tb" data-m="elem" data-k="cat:Ogrevanje|cat:Hlajenje|cat:Vodovod|cat:Kanalizacija|cat:Prezračevanje|cat:Plin"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="9" rx="1"/><path d="M7 8v9M11 8v9M15 8v9M19 8v9"/></svg>Elementi</button>
+ <button class="tb" data-m="vert" data-k="cat:Vertikale"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>Vertikale</button>
+ <button class="tb" data-t="pipe" data-k="pipe"><svg viewBox="0 0 24 24"><path d="M3 7h10a4 4 0 0 1 4 4v10" stroke="#00CC00"/><path d="M3 12h7a3 3 0 0 1 3 3v6" stroke="#FF3F00"/></svg>Cevi</button>
  <div class="tsep"></div>
- <button class="tb" data-t="pipe"><svg viewBox="0 0 24 24"><path d="M3 7h10a4 4 0 0 1 4 4v10" stroke="#1c7ed6"/><path d="M3 12h7a3 3 0 0 1 3 3v6" stroke="#e03131"/></svg>Cevi</button>
+ <div class="tgrp">Elektro</div>
+ <button class="tb" data-cat="Elektrika" data-k="cat:Elektrika"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Elektrika</button>
 </nav>
 <aside class="panel" id="panel"></aside>
 </div>
@@ -268,8 +278,16 @@ const strip=w=>{const T0=wtTot(w)||1;return`<span class="strip">${w.l.map(x=>`<i
 
 /* ---------- cevi ---------- */
 const PSP=8;
-const SYS={hv:{n:'HV',c:'#1c7ed6',w:2},tv:{n:'TV',c:'#e03131',w:2},c:{n:'C',c:'#ae3ec9',w:2,d:[6,4]},d:{n:'D',c:'#f76707',w:2.2},p:{n:'P',c:'#1098ad',w:2.2,d:[8,4]},k:{n:'K',c:'#8d6e63',w:3}};
-const PRESETS=[{id:'hv',n:'Hladna voda',s:['hv']},{id:'tv',n:'Topla voda',s:['tv']},{id:'c',n:'Cirkulacija',s:['c']},{id:'hvtvc',n:'Trasa HV + TV + C',s:['hv','tv','c']},{id:'hvtv',n:'Trasa HV + TV',s:['hv','tv']},{id:'dp',n:'Ogrevanje D + P',s:['d','p']},{id:'k',n:'Kanalizacija',s:['k']}];
+const DA=[7,4],DD=[10,3,2,3];
+const SYS={hv:{n:'HV',L:'Hladna voda',c:'#00CC00',w:2,ly:'2S_HV',aci:92},tv:{n:'TV',L:'Topla voda',c:'#FF3F00',w:2,d:DA,ly:'2S_TV',aci:20,lt:'DASHED2'},c:{n:'C',L:'Cirkulacija',c:'#BF00FF',w:2,d:DD,ly:'2S_CIRK',aci:200,lt:'DASHDOT2'},
+ k:{n:'FK',L:'Fekalna kanalizacija',c:'#00BFFF',w:3,ly:'2S_KANALIZACIJA',aci:140},kt:{n:'FKT',L:'Fekalna kanalizacija v terenu',c:'#CC6666',w:3,ly:'2S_KANALIZACIJA FEKALNA',aci:13},kd:{n:'KD',L:'Kondenz',c:'#7F7FFF',w:2,d:DD,ly:'2S_kondenz',aci:171,lt:'DASHDOT2'},
+ d:{n:'OD',L:'Ogrevanje predtok',c:'#FF0000',w:2.2,ly:'2O_DO',aci:10},p:{n:'OP',L:'Ogrevanje povratek',c:'#0000FF',w:2.2,d:DA,ly:'2O_PO',aci:5,lt:'DASHED2'},hd:{n:'HD',L:'Hlajenje predtok',c:'#007FFF',w:2.2,ly:'2O_HL_PR',aci:150},hp:{n:'HP',L:'Hlajenje povratek',c:'#00FFFF',w:2.2,d:DA,ly:'2O_HL_PO',aci:130,lt:'DASHED2'},
+ g:{n:'PL',L:'Plin',c:'#FFBF00',w:2.2,ly:'2O_PLIN',aci:40},vtz:{n:'VTZ',L:'Vtočni zrak',c:'#CC00CC',w:3,ly:'2K_DOV_',aci:212},odz:{n:'ODZ',L:'Odtočni zrak',c:'#CCCC00',w:3,ly:'2K_ODV',aci:52},zuz:{n:'ZUZ',L:'Zunanji zrak',c:'#66CC00',w:3,ly:'2K_ZUN',aci:72},zaz:{n:'ZAZ',L:'Zavrženi zrak',c:'#CC9900',w:3,ly:'2K_ODP',aci:42}};
+const PRESETS=[{id:'hv',n:'Hladna voda',s:['hv']},{id:'tv',n:'Topla voda',s:['tv']},{id:'c',n:'Cirkulacija',s:['c']},{id:'hvtvc',n:'Trasa HV + TV + C',s:['hv','tv','c']},{id:'hvtv',n:'Trasa HV + TV',s:['hv','tv']},
+ {id:'k',n:'Fekalna kanalizacija',s:['k']},{id:'kt',n:'Fekalna kanalizacija v terenu',s:['kt']},{id:'kd',n:'Kondenz',s:['kd']},
+ {id:'dp',n:'Ogrevanje OD + OP',s:['d','p']},{id:'hdhp',n:'Hlajenje HD + HP',s:['hd','hp']},{id:'g',n:'Plin',s:['g']},
+ {id:'vtz',n:'Prezračevanje VTZ',s:['vtz']},{id:'odz',n:'Prezračevanje ODZ',s:['odz']},{id:'zuz',n:'Prezračevanje ZUZ',s:['zuz']},{id:'zaz',n:'Prezračevanje ZAZ',s:['zaz']}];
+const VSYS=['hv','tv','c','k','kd','d','p','hd','hp','g','vtz','odz'];let curVert='hv';
 const pipeName=pp=>{const x=PRESETS.find(y=>y.s.join()===pp.sys.join());return x?x.n:pp.sys.map(s=>SYS[s].n).join(' + ')};
 const pipeLabel=pp=>pp.sys.map(s=>SYS[s].n).join('/')+(pp.dn?' '+pp.dn:'');
 const pipeLines=(pp,sp)=>{const n=pp.sys.length;return pp.sys.map((s,j)=>{const off=(j-(n-1)/2)*sp;return{s,L:pp.pts.length>1&&off?offsetPath(pp.pts,false,Array(pp.pts.length-1).fill(off)):pp.pts}})};
@@ -278,32 +296,71 @@ let curPipe=null;
 const T={};
 const def=(k,cat,name,w,d,draw,o={})=>T[k]={k,cat,name,w,d,draw,...o};
 const R=(g,w,d)=>g.rect(-w/2,-d/2,w,d), mn=(w,d)=>Math.min(w,d);
-def('radiator','Ogrevanje in hlajenje','Radiator',100,10,(g,w,d)=>{R(g,w,d);g.line(-w/2,0,w/2,0);for(let x=-w/2+10;x<w/2-2;x+=10)g.line(x,-d/2,x,0)},{heat:1,pre:'R'});
-def('konv_tal','Ogrevanje in hlajenje','Talni konvektor',120,26,(g,w,d)=>{R(g,w,d);g.rect(-w/2+3,-d/2+3,w-6,d-6);const n=Math.max(2,Math.floor(w/9));for(let i=1;i<n;i++){const x=-w/2+3+i*(w-6)/n;g.line(x,-d/2+3,x,d/2-3)}},{heat:1,pre:'TK'});
-def('vk','Ogrevanje in hlajenje','Ventilokonvektor',90,22,(g,w,d)=>{R(g,w,d);g.circle(-w/4,0,mn(w,d)*.32);g.circle(w/4,0,mn(w,d)*.32)},{heat:1,pre:'VK'});
-def('kopalni','Ogrevanje in hlajenje','Kopalniški radiator',50,8,(g,w,d)=>{R(g,w,d);g.line(-w/2+4,0,w/2-4,0);g.line(-w/2+4,-d/2,-w/2+4,d/2);g.line(w/2-4,-d/2,w/2-4,d/2)},{heat:1,pre:'KR'});
-def('termostat','Ogrevanje in hlajenje','Prostorski termostat',10,10,(g,w,d)=>{g.circle(0,0,w/2);g.text('T',0,0,w*.6)});
-def('razdelilnik','Ogrevanje in hlajenje','Razdelilnik TO/talno',60,12,(g,w,d)=>{R(g,w,d);const n=Math.max(2,Math.floor(w/8));for(let i=0;i<n;i++)g.circle(-w/2+(i+.5)*w/n,0,Math.min(2.5,d/4))},{pre:'RZ'});
+def('radiator','Ogrevanje','Radiator',100,10,(g,w,d)=>{R(g,w,d);g.line(-w/2,0,w/2,0);for(let x=-w/2+10;x<w/2-2;x+=10)g.line(x,-d/2,x,0)},{heat:1,pre:'R'});
+def('konv_tal','Ogrevanje','Talni konvektor',120,26,(g,w,d)=>{R(g,w,d);g.rect(-w/2+3,-d/2+3,w-6,d-6);const n=Math.max(2,Math.floor(w/9));for(let i=1;i<n;i++){const x=-w/2+3+i*(w-6)/n;g.line(x,-d/2+3,x,d/2-3)}},{heat:1,pre:'TK'});
+def('vk','Hlajenje','Ventilokonvektor',90,22,(g,w,d)=>{R(g,w,d);g.circle(-w/4,0,mn(w,d)*.32);g.circle(w/4,0,mn(w,d)*.32)},{heat:1,pre:'VK'});
+def('kopalni','Ogrevanje','Kopalniški radiator',50,8,(g,w,d)=>{R(g,w,d);g.line(-w/2+4,0,w/2-4,0);g.line(-w/2+4,-d/2,-w/2+4,d/2);g.line(w/2-4,-d/2,w/2-4,d/2)},{heat:1,pre:'KR'});
+def('termostat','Ogrevanje','Prostorski termostat',10,10,(g,w,d)=>{g.circle(0,0,w/2);g.text('T',0,0,w*.6)});
+def('razdelilnik','Ogrevanje','Razdelilnik TO/talno',60,12,(g,w,d)=>{R(g,w,d);const n=Math.max(2,Math.floor(w/8));for(let i=0;i<n;i++)g.circle(-w/2+(i+.5)*w/n,0,Math.min(2.5,d/4))},{pre:'RZ'});
 def('wc','Sanitarna oprema','WC školjka',38,60,(g,w,d)=>{g.rect(-w/2,-d/2,w,d*.28);g.ellipse(0,-d/2+d*.28+d*.36,w*.42,d*.34)});
 def('umivalnik','Sanitarna oprema','Umivalnik',60,45,(g,w,d)=>{R(g,w,d);g.ellipse(0,d*.05,w*.36,d*.3);g.circle(0,d*.05,1.8)});
-def('tus','Sanitarna oprema','Tuš',90,90,(g,w,d)=>{R(g,w,d);g.line(-w/2,-d/2,w/2,d/2);g.line(w/2,-d/2,-w/2,d/2);g.circle(0,0,4)});
+def('tus','Sanitarna oprema','Tuš',90,90,(g,w,d)=>{R(g,w,d);g.rect(-w/2+5,-d/2+5,w-10,d-10);g.circle(0,0,4);g.line(-2.5,-2.5,2.5,2.5);g.line(2.5,-2.5,-2.5,2.5);const sy=-d/2+10;g.circle(0,sy,3);g.line(-6,sy+6,-10,sy+12);g.line(0,sy+7,0,sy+14);g.line(6,sy+6,10,sy+12)});
 def('kad','Sanitarna oprema','Kad',170,75,(g,w,d)=>{R(g,w,d);g.rect(-w/2+6,-d/2+6,w-12,d-12);g.circle(-w/2+18,0,3)});
 def('korito','Sanitarna oprema','Pomivalno korito',80,50,(g,w,d)=>{R(g,w,d);g.rect(-w/2+4,-d/2+6,w/2-6,d-12);g.rect(2,-d/2+6,w/2-6,d-12);g.circle(-w/4+1,0,2)});
 def('pralni','Sanitarna oprema','Pralni stroj',60,60,(g,w,d)=>{R(g,w,d);g.circle(0,0,mn(w,d)*.32)});
 def('pisoar','Sanitarna oprema','Pisoar',36,30,(g,w,d)=>{g.line(-w/2,-d/2,w/2,-d/2);g.ellipse(0,-d/2+d*.5,w*.45,d*.48)});
-def('sifon','Sanitarna oprema','Talni sifon',15,15,(g,w,d)=>{R(g,w,d);g.circle(0,0,mn(w,d)*.3)});
-def('voda','Sanitarna oprema','Priključek vode',12,12,(g,w,d)=>{g.circle(0,0,w/2);g.text('V',0,0,w*.6)});
-def('odtok','Sanitarna oprema','Kanalizacija (vertikala)',16,16,(g,w,d)=>{g.circle(0,0,w/2);g.line(-w*.35,-w*.35,w*.35,w*.35);g.line(w*.35,-w*.35,-w*.35,w*.35)});
-def('kotel','Strojnica','Kotel',45,40,(g,w,d)=>{R(g,w,d);g.text('K',0,0,mn(w,d)*.45)});
-def('tc_not','Strojnica','TČ notranja enota',60,60,(g,w,d)=>{R(g,w,d);g.text('TČ',0,0,mn(w,d)*.35)});
-def('tc_zun','Strojnica','TČ zunanja enota',100,40,(g,w,d)=>{R(g,w,d);g.circle(-w*.15,0,mn(w,d)*.38);g.line(w*.2,-d/2,w*.2,d/2)});
-def('bojler','Strojnica','Bojler / hranilnik',55,55,(g,w,d)=>{g.circle(0,0,mn(w,d)/2);g.text('B',0,0,mn(w,d)*.4)});
-def('ekspan','Strojnica','Ekspanzijska posoda',40,40,(g,w,d)=>{g.circle(0,0,mn(w,d)/2);g.text('EP',0,0,mn(w,d)*.32)});
-def('cevi','Strojnica','Vertikala / prehod cevi',12,12,(g,w,d)=>{g.circle(0,0,w/2);g.circle(0,0,w/4)});
-def('vrata','Gradbeno','Vrata',80,30,(g,w,d)=>{g.clear(-w/2,-d/2,w,d);g.line(-w/2,-d/2,-w/2,d/2);g.line(w/2,-d/2,w/2,d/2);g.line(-w/2,d/2,-w/2,d/2+w);g.arc(-w/2,d/2,w,0,Math.PI/2)},{wall:1,pre:'V'});
-def('okno','Gradbeno','Okno',120,30,(g,w,d)=>{g.clear(-w/2,-d/2,w,d);R(g,w,d);g.line(-w/2,-d*.12,w/2,-d*.12);g.line(-w/2,d*.12,w/2,d*.12)},{wall:1,pre:'O'});
+def('sifon','Kanalizacija','Talni sifon',15,15,(g,w,d)=>{R(g,w,d);g.circle(0,0,mn(w,d)*.3)});
+def('voda','Vodovod','Priključek vode',12,12,(g,w,d)=>{g.circle(0,0,w/2);g.text('V',0,0,w*.6)});
+def('odtok','Kanalizacija','Kanalizacija (vertikala)',16,16,(g,w,d)=>{g.circle(0,0,w/2);g.line(-w*.35,-w*.35,w*.35,w*.35);g.line(w*.35,-w*.35,-w*.35,w*.35)});
+def('kotel','Ogrevanje','Kotel',45,40,(g,w,d)=>{R(g,w,d);g.text('K',0,0,mn(w,d)*.45)});
+def('tc_not','Ogrevanje','TČ notranja enota',60,60,(g,w,d)=>{R(g,w,d);g.text('TČ',0,0,mn(w,d)*.35)});
+def('tc_zun','Ogrevanje','TČ zunanja enota',100,40,(g,w,d)=>{R(g,w,d);g.circle(-w*.15,0,mn(w,d)*.38);g.line(w*.2,-d/2,w*.2,d/2)});
+def('bojler','Vodovod','Bojler / hranilnik',55,55,(g,w,d)=>{g.circle(0,0,mn(w,d)/2);g.text('B',0,0,mn(w,d)*.4)});
+def('ekspan','Ogrevanje','Ekspanzijska posoda',40,40,(g,w,d)=>{g.circle(0,0,mn(w,d)/2);g.text('EP',0,0,mn(w,d)*.32)});
+def('cevi','Gradbeno','Vertikala / prehod cevi',12,12,(g,w,d)=>{g.circle(0,0,w/2);g.circle(0,0,w/4)});
+def('vrata','Odprtine','Vrata',80,30,(g,w,d)=>{g.clear(-w/2,-d/2,w,d);g.line(-w/2,-d/2,-w/2,d/2);g.line(w/2,-d/2,w/2,d/2);g.line(-w/2,d/2,-w/2,d/2+w);g.arc(-w/2,d/2,w,0,Math.PI/2)},{wall:1,pre:'V'});
+def('okno','Odprtine','Okno',120,30,(g,w,d)=>{g.clear(-w/2,-d/2,w,d);R(g,w,d);g.line(-w/2,-d*.12,w/2,-d*.12);g.line(-w/2,d*.12,w/2,d*.12)},{wall:1,pre:'O'});
 def('dimnik','Gradbeno','Dimnik',40,40,(g,w,d)=>{R(g,w,d);g.circle(0,0,mn(w,d)*.33)});
 def('jasek','Gradbeno','Inštalacijski jašek',40,30,(g,w,d)=>{R(g,w,d);g.line(-w/2,-d/2,w/2,d/2);g.line(w/2,-d/2,-w/2,d/2)});
+
+def('dvigalo','Gradbeno','Dvigalo',160,160,(g,w,d)=>{R(g,w,d);g.rect(-w/2+8,-d/2+8,w-16,d-16);g.line(-w/2+8,-d/2+8,w/2-8,d/2-8);g.line(w/2-8,-d/2+8,-w/2+8,d/2-8)});
+def('stopnice','Gradbeno','Stopnice',100,250,(g,w,d)=>{R(g,w,d);for(let y=-d/2+25;y<d/2;y+=25)g.line(-w/2,y,w/2,y);g.line(0,d/2-10,0,-d/2+15);g.line(0,-d/2+15,-8,-d/2+30);g.line(0,-d/2+15,8,-d/2+30)});
+def('post2','Pohištvo','Zakonska postelja',160,200,(g,w,d)=>{R(g,w,d);g.rect(-w/2+8,-d/2+8,w/2-12,30);g.rect(4,-d/2+8,w/2-12,30);g.line(-w/2,-d/2+50,w/2,-d/2+50)});
+def('post1','Pohištvo','Postelja',90,200,(g,w,d)=>{R(g,w,d);g.rect(-w/2+8,-d/2+8,w-16,30);g.line(-w/2,-d/2+50,w/2,-d/2+50)});
+def('miza','Pohištvo','Jedilna miza s stoli',160,90,(g,w,d)=>{R(g,w,d);for(const x of[-w/4,w/4]){g.rect(x-20,-d/2-30,40,25);g.rect(x-20,d/2+5,40,25)}});
+def('kavc','Pohištvo','Kavč',220,90,(g,w,d)=>{R(g,w,d);g.rect(-w/2,-d/2,w,22);g.rect(-w/2,-d/2,20,d);g.rect(w/2-20,-d/2,20,d);g.line(0,-d/2+22,0,d/2)});
+def('tv','Pohištvo','TV omarica',160,40,(g,w,d)=>{R(g,w,d);g.rect(-w/2+20,-d/2-6,w-40,6)});
+def('omara','Pohištvo','Omara',120,60,(g,w,d)=>{R(g,w,d);g.line(-w/2,0,w/2,0);for(let x=-w/2+15;x<w/2;x+=15)g.line(x-4,-5,x+4,5)});
+def('kuhinja','Pohištvo','Kuhinjski pult s kuhališčem',240,60,(g,w,d)=>{R(g,w,d);const x0=w/2-50;for(const[a,b]of[[-12,-12],[12,-12],[-12,12],[12,12]])g.circle(x0+a,b,8)});
+def('hladilnik','Pohištvo','Hladilnik',60,65,(g,w,d)=>{R(g,w,d);g.text('HL',0,0,mn(w,d)*.35)});
+def('pmiza','Pohištvo','Pisalna miza',140,70,(g,w,d)=>{R(g,w,d);g.rect(-22,d/2+5,44,40)});
+def('klima_sten','Hlajenje','Klima – stenska',90,22,(g,w,d)=>{R(g,w,d);g.line(-w/2+6,d/2-6,w/2-6,d/2-6);g.text('KS',0,-2,d*.5)},{heat:1,pre:'KL'});
+def('klima_par','Hlajenje','Klima – parapetna',75,22,(g,w,d)=>{R(g,w,d);g.line(-w/2+6,-d/2+6,w/2-6,-d/2+6);g.text('KP',0,2,d*.5)},{heat:1,pre:'KL'});
+def('klima_kas','Hlajenje','Klima – kasetna',60,60,(g,w,d)=>{R(g,w,d);g.rect(-w/2+10,-d/2+10,w-20,d-20);g.line(-w/2+4,0,-w/2+9,0);g.line(w/2-9,0,w/2-4,0);g.line(0,-d/2+4,0,-d/2+9);g.line(0,d/2-9,0,d/2-4)},{heat:1,pre:'KL'});
+def('klima_kan','Hlajenje','Klima – kanalska',100,60,(g,w,d)=>{R(g,w,d);g.rect(-w/2-10,-d/2+10,10,d-20);g.rect(w/2,-d/2+10,10,d-20);g.text('KK',0,0,d*.35)},{heat:1,pre:'KL'});
+def('klima_zun','Hlajenje','Klima – zunanja enota',85,35,(g,w,d)=>{R(g,w,d);g.circle(-w*.15,0,mn(w,d)*.38);g.line(w*.22,-d/2,w*.22,d/2)},{pre:'KZ'});
+def('vodomer','Vodovod','Vodomer',20,20,(g,w,d)=>{g.circle(0,0,w/2);g.text('VM',0,0,w*.42)});
+def('rjasek','Kanalizacija','Revizijski jašek',60,60,(g,w,d)=>{R(g,w,d);g.circle(0,0,mn(w,d)*.35);g.text('RJ',0,0,mn(w,d)*.25)});
+def('rekup','Prezračevanje','Rekuperator',80,60,(g,w,d)=>{R(g,w,d);g.line(-w/2,-d/2,w/2,d/2);g.line(w/2,-d/2,-w/2,d/2)},{pre:'REK'});
+def('anemo','Prezračevanje','Anemostat / rešetka',30,30,(g,w,d)=>{R(g,w,d);g.circle(0,0,w*.35);g.circle(0,0,w*.15)});
+def('plinomer','Plin','Plinomer',30,30,(g,w,d)=>{R(g,w,d);g.text('PM',0,0,w*.4)});
+def('plinp','Plin','Plinski priključek',14,14,(g,w,d)=>{g.circle(0,0,w/2);g.text('PL',0,0,w*.42)});
+def('vert','Vertikale','Vertikala',14,14,(g,w,d)=>{g.circle(0,0,w/2);g.circle(0,0,w/4)});
+def('sv_strop','Elektrika','Svetilo – stropno',30,30,(g,w,d)=>{g.circle(0,0,w/2);g.line(-w*.35,-w*.35,w*.35,w*.35);g.line(w*.35,-w*.35,-w*.35,w*.35)});
+def('sv_sten','Elektrika','Svetilo – stensko',30,12,(g,w,d)=>{R(g,w,d);g.line(-w/2,-d/2,w/2,d/2);g.line(w/2,-d/2,-w/2,d/2)});
+def('sv_spot','Elektrika','Svetilo – vgradno (spot)',12,12,(g,w,d)=>{g.circle(0,0,w/2);g.circle(0,0,1.5)});
+def('vt1','Elektrika','Vtičnica enojna',14,10,(g,w,d)=>{g.arc(0,d/2,w/2,Math.PI,2*Math.PI);g.line(-w/2,d/2,w/2,d/2);g.line(0,d/2-w/2,0,d/2-w/2-5)});
+def('vt2','Elektrika','Vtičnica dvojna',14,10,(g,w,d)=>{g.arc(0,d/2,w/2,Math.PI,2*Math.PI);g.line(-w/2,d/2,w/2,d/2);g.line(-3,d/2-w/2,-3,d/2-w/2-5);g.line(3,d/2-w/2,3,d/2-w/2-5)});
+def('vt400','Elektrika','Vtičnica 400 V',16,16,(g,w,d)=>{g.circle(0,0,w/2);g.text('3~',0,0,w*.45)});
+def('vtip','Elektrika','Vtičnica IP44',16,12,(g,w,d)=>{g.arc(0,d/2,w/2,Math.PI,2*Math.PI);g.line(-w/2,d/2,w/2,d/2);g.text('IP',0,d/2-w*.28,w*.32)});
+def('st1','Elektrika','Stikalo',10,10,(g,w,d)=>{g.circle(0,0,w/2);g.line(w*.35,-w*.35,w*.9,-w*.9)});
+def('st2','Elektrika','Stikalo izmenično',10,10,(g,w,d)=>{g.circle(0,0,w/2);g.line(w*.35,-w*.35,w*.9,-w*.9);g.line(-w*.35,w*.35,-w*.9,w*.9)});
+def('tipka','Elektrika','Tipkalo',10,10,(g,w,d)=>{R(g,w,d);g.circle(0,0,w*.25)});
+def('ro','Elektrika','Razdelilna omarica',60,20,(g,w,d)=>{R(g,w,d);g.line(-w/2,d/2,w/2,-d/2);g.text('RO',0,0,d*.5)},{pre:'RO'});
+def('fpr','Elektrika','Fiksni priključek naprave',14,14,(g,w,d)=>{R(g,w,d);g.text('FP',0,0,w*.42)});
+def('utp','Elektrika','Podatkovna (UTP)',14,14,(g,w,d)=>{g.circle(0,0,w/2);g.text('D',0,0,w*.5)});
+def('tvv','Elektrika','TV vtičnica',14,14,(g,w,d)=>{g.circle(0,0,w/2);g.text('TV',0,0,w*.4)});
+def('domof','Elektrika','Domofon',14,14,(g,w,d)=>{R(g,w,d);g.text('DF',0,0,w*.4)});
 
 /* ---------- stanje ---------- */
 let P=null,V={z:.5,ox:0,oy:0},tool='select',placeType='radiator',sel=null,undoS=[],redoS=[],sawPen=false,ms=[],multiOn=false,box=null;
@@ -382,7 +439,7 @@ function drawPlan(c,v,C,opt){
   for(const r of rooms){for(const o of layerQuads(r)){path(o.q);c.fillStyle=o.m==='__'?C.wall:pat(c,o.m,dk,k);c.fill();if(o.m!=='__'){c.strokeStyle=C.lay;c.lineWidth=.7*k;c.stroke()}else{c.strokeStyle=C.wall;c.lineWidth=1;c.stroke()}}
    const wp=wallPolys(r);c.strokeStyle=C.ink;c.lineWidth=1.3*k;if(r.closed){path(wp.inner);c.stroke();path(wp.outer);c.stroke()}else{path(wp.outline);c.stroke()}}
   c.restore()}
- for(const e of D().els){const t=T[e.type];if(!t)continue;c.save();c.translate(e.x,e.y);c.rotate(e.rot*Math.PI/180);c.strokeStyle=C.ink;t.draw(canvasPen(c,C,1.4*px),e.w,e.d);c.restore()}
+ for(const e of D().els){const t=T[e.type];if(!t)continue;c.save();c.translate(e.x,e.y);c.rotate(e.rot*Math.PI/180);c.strokeStyle=e.sys&&SYS[e.sys]?SYS[e.sys].c:C.ink;t.draw(canvasPen(c,C,1.4*px),e.w,e.d);c.restore()}
  c.restore();
  const S=(p)=>({x:p.x*z+ox,y:p.y*z+oy});c.save();c.setTransform(v.dpr,0,0,v.dpr,0,0);
  const tag=(s,p,ang,size,col,wt=500)=>{c.save();c.translate(p.x,p.y);if(ang>Math.PI/2+.01)ang-=Math.PI;if(ang<-Math.PI/2+.01)ang+=Math.PI;c.rotate(ang);c.font=`${wt} ${size*k}px Geist,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3*k;c.strokeStyle=C.paper;c.strokeText(s,0,0);c.fillStyle=col;c.fillText(s,0,0);c.restore()};
@@ -421,7 +478,7 @@ function hit(w){const z=V.z;
  for(const ph of D().photos)if(dist(w,ph)<16/z)return{k:'photo',o:ph};
  ctx.font='500 14px Geist';for(const t of D().texts){const wd=ctx.measureText(t.t).width/z;if(Math.abs(w.x-t.x)<wd/2+6/z&&Math.abs(w.y-t.y)<12/z)return{k:'text',o:t}}
  for(let i=D().els.length-1;i>=0;i--){const e=D().els[i],a=-e.rot*Math.PI/180,d=sub(w,e),lx=d.x*Math.cos(a)-d.y*Math.sin(a),ly=d.x*Math.sin(a)+d.y*Math.cos(a);if(Math.abs(lx)<=e.w/2+6/z&&Math.abs(ly)<=e.d/2+6/z)return{k:'el',o:e}}
- for(const pp of D().pipes||[]){const hw=(pp.sys.length-1)/2*Math.max(PSP,6/z);for(let i=0;i<pp.pts.length-1;i++)if(segInfo(w,pp.pts[i],pp.pts[i+1]).d<hw+10/z)return{k:'pipe',o:pp}}
+ for(const pp of D().pipes||[]){const hw=(pp.sys.length-1)/2*Math.max(PSP,6/z);for(let i=0;i<pp.pts.length-1;i++)if(segInfo(w,pp.pts[i],pp.pts[i+1]).d<hw+10/z)return{k:'pipe',o:pp,seg:i}}
  for(const r of D().rooms){const m=edgeCount(r);for(let i=0;i<m;i++){const E=edgeN(r,i),si=segInfo(w,E.a,E.b);if(si.t<=0||si.t>=1)continue;if(r.closed){const o=dot(sub(w,si.pr),E.n);if(o>-12/z&&o<r.th[i]+10/z)return{k:'edge',r,i}}else if(si.d<r.th[i]/2+10/z)return{k:'edge',r,i}}}
  for(const r of D().rooms)if(r.closed&&inPoly(w,r.pts))return{k:'room',r};return null}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=lp(e);ptrs.set(e.pointerId,p);if(e.pointerType==='pen'&&!sawPen){sawPen=true;hintUpd()}
@@ -430,19 +487,19 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=
  if((tool==='draw'||tool==='pipe')&&(e.pointerType!=='touch'||!sawPen)){act.k='stroke';stroke=[w];return}
  if(tool==='under'){const u=D().under;if(cal){act.k='pan';act.tap=true;return}if(u&&!u.lock&&u.vis&&U){act.k='umove';act.orig={x:u.x,y:u.y};return}act.k='pan';return}
  if(tool==='select'){if(e.button===1){act.k='pan';return}const h=hit(w),addM=multiOn||e.shiftKey||e.ctrlKey||e.metaKey;
-  if(!h){if(!addM){sel=null;ms=[]}if(multiOn||e.pointerType==='pen'||(e.pointerType==='mouse'&&e.button===0)){act.k='box';box={a:p,b:p}}else act.k='pan';changed(false);return}
-  if(addM){const it=h.k==='vtx'?{k:h.pk,id:h.r.id}:h.k==='edge'||h.k==='room'?{k:'room',id:h.r.id}:{k:h.k,id:h.o.id};if(!ms.length&&sel)ms=[{k:sel.k,id:sel.id}];const i=ms.findIndex(x=>x.k===it.k&&x.id===it.id);if(i>=0)ms.splice(i,1);else ms.push(it);normMs();act.k='none';changed(false);return}
-  ms=[];
-  {const lo=h.r||h.o;if(lo&&lo.lock){sel=h.k==='vtx'?{k:h.pk,id:h.r.id,edge:null}:h.k==='edge'?{k:'room',id:h.r.id,edge:h.i}:h.k==='room'?{k:'room',id:h.r.id,edge:null}:{k:h.k,id:h.o.id};act.k='pan';changed(false);return}}
-  if(h.k==='pipe'){sel={k:'pipe',id:h.o.id};act.k='mroom';act.r=h.o;act.orig=h.o.pts.map(q=>({...q}));changed(false);return}
+  if(!h){if(multiOn||e.shiftKey||e.pointerType==='pen'){act.k='box';box={a:p,b:p}}else{act.k='pan';act.clr=!addM}return}
+  const hs=selOf(h),same=sel&&sel.k===hs.k&&sel.id===hs.id&&!ms.length,lo=h.r||h.o;
+  if(addM){act.k='none';act.addIt=hs;return}
+  if(!same||(lo&&lo.lock)){act.k='pan';act.tapSel=hs;return}
   if(h.k==='vtx'){act.k='vtx';act.r=h.r;act.i=h.i;return}
-  if(h.k==='edge'){sel={k:'room',id:h.r.id,edge:h.i};act.k='edge';act.r=h.r;act.i=h.i;act.orig=h.r.pts.map(q=>({...q}));changed(false);return}
-  if(h.k==='room'){sel={k:'room',id:h.r.id,edge:null};act.k='mroom';act.r=h.r;act.orig=h.r.pts.map(q=>({...q}));changed(false);return}
-  const o=h.o;sel={k:h.k,id:o.id};act.k='mobj';act.o=o;act.off=sub(w,o);changed(false);return}
+  if(h.k==='pipe'){act.k='pseg';act.r=h.o;act.i=h.seg;act.orig=h.o.pts.map(q=>({...q}));return}
+  if(h.k==='edge'){sel.edge=h.i;act.k='edge';act.r=h.r;act.i=h.i;act.orig=h.r.pts.map(q=>({...q}));changed(false);return}
+  if(h.k==='room'){act.k='mroom';act.r=h.r;act.orig=h.r.pts.map(q=>({...q}));return}
+  const o=h.o;act.k='mobj';act.o=o;act.off=sub(w,o);return}
  act.k='pan';act.tap=true});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=lp(e);ptrs.set(e.pointerId,p);
  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=dist(a,b),m=mul(add(a,b),.5),z=clamp(pinch.z*d/pinch.d,.05,8);V.z=z;V.ox=m.x-(pinch.m.x-pinch.ox)*z/pinch.z;V.oy=m.y-(pinch.m.y-pinch.oy)*z/pinch.z;render();return}
- if(!act||act.id!==e.pointerId)return;if(dist(p,act.s)>7&&!act.moved){act.moved=true;if(['vtx','edge','mroom','mobj','umove'].includes(act.k))snap()}
+ if(!act||act.id!==e.pointerId)return;if(dist(p,act.s)>7&&!act.moved){act.moved=true;if(['vtx','edge','mroom','mobj','umove','pseg'].includes(act.k))snap()}
  const w=W2(p.x,p.y);
  if(act.k==='stroke'){const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ce of ev){const q=lp(ce);stroke.push(W2(q.x,q.y))}render();return}
  if(act.k==='box'){box.b=p;render();return}
@@ -450,21 +507,25 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=l
  if(act.k==='pan'){V.ox+=p.x-(act.lp||act.s).x;V.oy+=p.y-(act.lp||act.s).y;act.lp=p;render();return}
  if(act.k==='vtx'){const q=snapPt({x:Math.round(w.x/5)*5,y:Math.round(w.y/5)*5},act.r);act.r.pts[act.i]=q;render();panel();return}
  if(act.k==='edge'){const E=edgeN({...act.r,pts:act.orig},act.i),nn=act.r.closed?E.n:lnrm(E.d),k=Math.round(dot(sub(w,act.w0),nn)/5)*5,m=act.orig.length;const j=(act.i+1)%m;act.r.pts[act.i]=add(act.orig[act.i],mul(nn,k));act.r.pts[j]=add(act.orig[j],mul(nn,k));render();panel();return}
+ if(act.k==='pseg'){const o=act.orig,a0=o[act.i],b0=o[act.i+1],nn=lnrm(unit(sub(b0,a0))),k=Math.round(dot(sub(w,act.w0),nn)/5)*5;act.r.pts[act.i]=add(a0,mul(nn,k));act.r.pts[act.i+1]=add(b0,mul(nn,k));render();return}
  if(act.k==='umove'){const d=sub(w,act.w0),u=D().under;u.x=act.orig.x+d.x;u.y=act.orig.y+d.y;render();return}
  if(act.k==='mroom'){const d=sub(w,act.w0),k={x:Math.round(d.x/5)*5,y:Math.round(d.y/5)*5};act.r.pts=act.orig.map(q=>add(q,k));render();return}
  if(act.k==='mobj'){const t=sub(w,act.off);if(sel.k==='el')snapEl(act.o,t);else{act.o.x=t.x;act.o.y=t.y}render();return}});
 function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;act=null;return}
  if(!act||act.id!==e.pointerId)return;const a=act;act=null;const p=lp(e),w=W2(p.x,p.y);
  if(a.k==='box'){const b=box;box=null;if(b&&dist(b.a,b.b)>7)boxPick(b);else render();return}
+ if(a.k==='pan'&&!a.moved&&(a.tapSel||a.clr)){ms=[];sel=a.tapSel||null;changed(false);return}
+ if(a.k==='none'&&a.addIt){if(!a.moved){const it={k:a.addIt.k,id:a.addIt.id};if(!ms.length&&sel)ms=[{k:sel.k,id:sel.id}];const i=ms.findIndex(x=>x.k===it.k&&x.id===it.id);if(i>=0)ms.splice(i,1);else ms.push(it);normMs();changed(false)}return}
  if(a.k==='stroke'&&tool==='pipe'){const res=recognize(stroke,true);stroke=[];if(res){snap();const pr=PRESETS.find(x=>x.id===curPipe)||PRESETS[0];D().pipes.push({id:uid(),sys:pr.s.slice(),pts:res.pts,dn:'',note:''});sel=null;changed()}else render();return}
  if(a.k==='stroke'){const res=recognize(stroke);stroke=[];if(res){snap();const r={id:uid(),closed:res.closed,pts:res.pts,th:[],name:''};const m=edgeCount(r);r.th=Array(m).fill(customTh||(res.closed?30:12));r.wt=Array(m).fill(curWT&&D().wts.some(w=>w.id===curWT)?curWT:null);if(res.closed)r.name='Prostor '+(D().rooms.filter(x=>x.closed).length+1);D().rooms.push(r);sel=null;changed()}else render();return}
- if(['vtx','edge','mroom','mobj','umove'].includes(a.k)){if(a.moved)changed();return}
+ if(['vtx','edge','mroom','mobj','umove','pseg'].includes(a.k)){if(a.moved)changed();return}
  if(a.k==='pan'&&!a.moved&&a.tap){
   if(tool==='under'&&cal){if(!cal.a)cal.a=w;else if(!cal.b)cal.b=w;else cal={a:w};underPanel();render();hintUpd();setTimeout(()=>{const i=$('#cD');if(i)i.focus()},30);return}
-  if(tool==='place'){snap();const t=T[placeType],el={id:uid(),type:placeType,x:w.x,y:w.y,w:t.w,d:t.d,rot:0,label:'',pw:'',note:''};if(placeType==='okno'){el.h=140;el.par=90}if(placeType==='vrata')el.h=210;el.label=t.pre?t.pre+(D().els.filter(x=>x.type===placeType).length+1):'';snapEl(el,w);D().els.push(el);sel={k:'el',id:el.id};changed();return}
+  if(tool==='place'){snap();const t=T[placeType],el={id:uid(),type:placeType,x:w.x,y:w.y,w:t.w,d:t.d,rot:0,label:'',pw:'',note:''};if(placeType==='okno'){el.h=140;el.par=90}if(placeType==='vrata')el.h=210;el.label=t.pre?t.pre+(D().els.filter(x=>x.type===placeType).length+1):'';snapEl(el,w);if(placeType==='vert'){el.sys=curVert;el.label='V-'+SYS[curVert].n+(D().els.filter(x=>x.type==='vert'&&x.sys===curVert).length+1)}D().els.push(el);sel={k:'el',id:el.id};changed();return}
   if(tool==='photo'){pendingPh=w;$('#fileIn').value='';$('#fileIn').click();return}
   if(tool==='text'){snap();const t={id:uid(),x:Math.round(w.x),y:Math.round(w.y),t:'Opomba'};D().texts.push(t);sel={k:'text',id:t.id};changed();setTimeout(()=>{const i=$('#pTxt');if(i){i.focus();i.select()}},30);return}
   if(tool==='draw'||tool==='pipe'){const h=hit(w);if(h&&h.k!=='vtx'){setTool('select');sel=h.k==='edge'?{k:'room',id:h.r.id,edge:h.i}:h.k==='room'?{k:'room',id:h.r.id,edge:null}:{k:h.k,id:h.o.id};changed(false)}}}}
+function selOf(h){return h.k==='vtx'?{k:h.pk,id:h.r.id,edge:null}:h.k==='edge'?{k:'room',id:h.r.id,edge:h.i}:h.k==='room'?{k:'room',id:h.r.id,edge:null}:{k:h.k,id:h.o.id}}
 function normMs(){const u=[];for(const x of ms)if(!u.some(y=>y.k===x.k&&y.id===x.id))u.push(x);ms=u;if(ms.length===1){sel={...ms[0],edge:null};ms=[]}else if(ms.length)sel=null}
 function segRect(a,b,R){const ins=p=>p.x>=R.x0&&p.x<=R.x1&&p.y>=R.y0&&p.y<=R.y1;if(ins(a)||ins(b))return true;const C=[{x:R.x0,y:R.y0},{x:R.x1,y:R.y0},{x:R.x1,y:R.y1},{x:R.x0,y:R.y1}];const cr=(p,q,r,s)=>{const d=(q.x-p.x)*(s.y-r.y)-(q.y-p.y)*(s.x-r.x);if(!d)return false;const t=((r.x-p.x)*(s.y-r.y)-(r.y-p.y)*(s.x-r.x))/d,u=((r.x-p.x)*(q.y-p.y)-(r.y-p.y)*(q.x-p.x))/d;return t>=0&&t<=1&&u>=0&&u<=1};for(let i=0;i<4;i++)if(cr(a,b,C[i],C[(i+1)%4]))return true;return false}
 function boxPick(b){const A=W2(b.a.x,b.a.y),B=W2(b.b.x,b.b.y),R={x0:Math.min(A.x,B.x),y0:Math.min(A.y,B.y),x1:Math.max(A.x,B.x),y1:Math.max(A.y,B.y)},cross=b.b.x<b.a.x,ins=p=>p.x>=R.x0&&p.x<=R.x1&&p.y>=R.y0&&p.y<=R.y1;
@@ -568,7 +629,7 @@ function drawUnder(c,C,z){const u=D().under;if(!u||!u.vis||!U||(!U.img&&!U.ents)
 const HINT={select:'Tapni steno, prostor ali element. S pisalom po praznem potegneš okvir za izbor več stvari.',draw:'Izberi sestavo, nato nariši prostor ali steno z eno potezo.',place:'',photo:'Tapni mesto na tlorisu, kjer stojiš – odpre se kamera.',text:'Tapni, kamor želiš opombo.'};
 function drawHint(){const w=curWT&&D().wts.find(x=>x.id===curWT);return 'Nariši: '+(w?w.n+' ('+fcm(wtTot(w))+' cm)':'stena '+fcm(customTh||30)+' cm')+' · tapni Stene za spremembo'}
 function pipeHint(){const x=PRESETS.find(y=>y.id===curPipe)||PRESETS[0];return 'Nariši: '+x.n+' · tapni Cevi za spremembo'}
-function hintUpd(){const h=[],u=P&&D().under,uh=cal?(cal.b?'Vpiši pravo razdaljo desno':cal.a?'Tapni drugo točko znane mere':'Tapni prvo točko znane mere'):u?(u.lock?'Podloga je zaklenjena':'Vleci za premik podloge'):'Uvozi arhitektov PDF, DXF ali sliko';h.push(`<span class="acc">${esc(tool==='place'?'Tapni za postavitev: '+T[placeType].name:tool==='under'?uh:tool==='draw'?drawHint():tool==='pipe'?pipeHint():HINT[tool])}</span>`);if(tool==='draw'&&sawPen)h.push('<span>Pisalo zaznano – s prstom premikaš pogled</span>');if(tool==='place')h.push('<span>Blizu stene se element sam poravna</span>');if(tool==='select'&&multiOn)h.push('<span>Več: tapaj za dodajanje/odvzem ali potegni okvir</span>');$('#hint').innerHTML=h.join('')}
+function hintUpd(){const h=[],u=P&&D().under,uh=cal?(cal.b?'Vpiši pravo razdaljo desno':cal.a?'Tapni drugo točko znane mere':'Tapni prvo točko znane mere'):u?(u.lock?'Podloga je zaklenjena':'Vleci za premik podloge'):'Uvozi arhitektov PDF, DXF ali sliko';h.push(`<span class="acc">${esc(tool==='place'?'Tapni za postavitev: '+T[placeType].name:tool==='under'?uh:tool==='draw'?drawHint():tool==='pipe'?pipeHint():HINT[tool])}</span>`);if(tool==='draw'&&sawPen)h.push('<span>Pisalo zaznano – s prstom premikaš pogled</span>');if(tool==='place')h.push('<span>Blizu stene se element sam poravna</span>');if(tool==='select')h.push('<span>Tapni za izbor · izbrano vleci za premik</span>');if(tool==='select'&&multiOn)h.push('<span>Več: tapaj za dodajanje/odvzem ali potegni okvir</span>');$('#hint').innerHTML=h.join('')}
 function f(lbl,id,val,type='text',extra=''){return`<label class="fld"><span>${lbl}</span><input id="${id}" type="${type}" ${type==='number'?'inputmode="decimal" step="any"':''} value="${esc(val)}" ${extra}></label>`}
 function panel(){const app=$('#app'),el=$('#panel');let on=false;if(P&&tool==='under'){underPanel();on=true}else if(P&&(sel||ms.length>1)){panelBody();on=!!(sel||ms.length>1)}else el.innerHTML='';app.classList.toggle('pnl',on);if(on&&!$('#pX')){el.insertAdjacentHTML('afterbegin','<button class="ib sm pX" id="pX" aria-label="Zapri">✕</button>');$('#pX').onclick=()=>{if(tool==='under')setTool('select');else{sel=null;ms=[];changed(false)}}}}
 const lockHTML=o=>`<button class="ib" id="lkB">${o.lock?'🔒 Odkleni':'🔓 Zakleni'}</button>`;
@@ -626,9 +687,9 @@ function panelBody(){const el=$('#panel');if(!P){el.innerHTML='';return}
   if($('#pFlip'))$('#pFlip').onclick=()=>{snap();r.flip=!r.flip;changed()};
   bindLock(r);$('#pDel').onclick=()=>{snap();D().rooms=D().rooms.filter(x=>x!==r);sel=null;changed()};return}
  if(sel.k==='el'){const e=findE(sel.id);if(!e){sel=null;return panelBody()}const t=T[e.type];
-  el.innerHTML=`<h2>${esc(t.name)}</h2><p class="sub">${esc(t.cat)}</p>${f('Oznaka na tlorisu','eLab',e.label)}<div class="row">${f(t.wall?'Širina [cm]':'Dolžina [cm]','eW',e.w,'number')}${f(t.wall?'Debelina stene [cm]':'Globina [cm]','eD',e.d,'number')}</div>${t.heat?f('Moč [W]','ePw',e.pw,'number','placeholder="npr. 1200"'):''}${e.type==='okno'?`<div class="row">${f('Višina [cm]','eH',e.h??140,'number')}${f('Parapet [cm]','ePar',e.par??90,'number')}</div>`:e.type==='vrata'?f('Višina [cm]','eH',e.h??210,'number'):''}<label class="fld"><span>Opis (tip, priključek, stanje …)</span><textarea id="eNote">${esc(e.note)}</textarea></label><div class="btns"><button class="ib" id="eRl">↺ 90°</button><button class="ib" id="eRr">↻ 90°</button>${t.wall?'<button class="ib" id="eFl">Zrcali</button>':''}</div><div class="btns">${lockHTML(e)}<button class="ib" id="eDup">Podvoji</button><button class="ib del" id="eDel">Izbriši</button></div>`;
+  el.innerHTML=`<h2>${esc(t.name)}</h2><p class="sub">${esc(t.cat)}</p>${f('Oznaka na tlorisu','eLab',e.label)}<div class="row">${f(t.wall?'Širina [cm]':'Dolžina [cm]','eW',e.w,'number')}${f(t.wall?'Debelina stene [cm]':'Globina [cm]','eD',e.d,'number')}</div>${t.heat?f('Moč [W]','ePw',e.pw,'number','placeholder="npr. 1200"'):''}${e.type==='okno'?`<div class="row">${f('Višina [cm]','eH',e.h??140,'number')}${f('Parapet [cm]','ePar',e.par??90,'number')}</div>`:e.type==='vrata'?f('Višina [cm]','eH',e.h??210,'number'):''}${e.type==='vert'?`<label class="fld"><span>Sistem</span><select id="eSys">${VSYS.map(x=>`<option value="${x}" ${x===e.sys?'selected':''}>${esc(SYS[x].L)}</option>`).join('')}</select></label>`:''}<label class="fld"><span>Opis (tip, priključek, stanje …)</span><textarea id="eNote">${esc(e.note)}</textarea></label><div class="btns"><button class="ib" id="eRl">↺ 90°</button><button class="ib" id="eRr">↻ 90°</button>${t.wall?'<button class="ib" id="eFl">Zrcali</button>':''}</div><div class="btns">${lockHTML(e)}<button class="ib" id="eDup">Podvoji</button><button class="ib del" id="eDel">Izbriši</button></div>`;
   const on=(id,fn)=>{const i=$('#'+id);if(i)i.addEventListener('change',()=>{snap();fn(i.value);changed()})};
-  on('eLab',v=>e.label=v.trim());on('eW',v=>{const n=num(v);if(n>0)e.w=n});on('eD',v=>{const n=num(v);if(n>0)e.d=n});on('ePw',v=>{const n=num(v);e.pw=n>0?Math.round(n):''});on('eH',v=>{const n=num(v);if(n>0)e.h=n});on('ePar',v=>{const n=num(v);if(n!==null&&n>=0)e.par=n});bindLock(e);on('eNote',v=>e.note=v);
+  on('eLab',v=>e.label=v.trim());on('eW',v=>{const n=num(v);if(n>0)e.w=n});on('eD',v=>{const n=num(v);if(n>0)e.d=n});on('ePw',v=>{const n=num(v);e.pw=n>0?Math.round(n):''});on('eH',v=>{const n=num(v);if(n>0)e.h=n});on('ePar',v=>{const n=num(v);if(n!==null&&n>=0)e.par=n});on('eSys',v=>e.sys=v);bindLock(e);on('eNote',v=>e.note=v);
   $('#eRl').onclick=()=>{snap();e.rot=(e.rot-90)%360;changed()};$('#eRr').onclick=()=>{snap();e.rot=(e.rot+90)%360;changed()};
   if($('#eFl'))$('#eFl').onclick=()=>{snap();e.rot=(e.rot+180)%360;changed()};
   $('#eDup').onclick=()=>{snap();const c={...e,id:uid()};const a=e.rot*Math.PI/180;c.x+=Math.cos(a)*(e.w+10);c.y+=Math.sin(a)*(e.w+10);if(T[c.type].pre)c.label=T[c.type].pre+(D().els.filter(x=>x.type===c.type).length+1);D().els.push(c);sel={k:'el',id:c.id};changed()};
@@ -655,14 +716,23 @@ function setLen(r,i,L){const n=r.pts.length,E=edgeN(r,i),dl=mul(E.d,L-dist(E.a,E
  while(true){const nx=(k+1)%n;if(nx===i)break;const e=unit(sub(r.pts[nx],sub(r.pts[k],dl)));if(Math.abs(dot(e,E.d))<.02){r.pts[nx]=add(r.pts[nx],dl);k=nx}else break}}
 
 /* ---------- orodja, modal ---------- */
-function setTool(t){tool=t;cal=null;if(t!=='select')multiOn=false;if(t==='draw'||t==='pipe'){sel=null;ms=[]}document.querySelectorAll('.tb').forEach(b=>{let on=false;if(b.id==='multiB')on=multiOn;else if(b.dataset.t)on=b.dataset.t===t;else if(b.dataset.el)on=t==='place'&&placeType===b.dataset.el;else if(b.dataset.cat)on=t==='place'&&T[placeType].cat===b.dataset.cat&&!document.querySelector(`.tb[data-el="${placeType}"]`);b.setAttribute('aria-pressed',on)});hintUpd();render();panel()}
-document.querySelectorAll('.tools').forEach(n=>n.addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;
+function setTool(t){tool=t;cal=null;if(t!=='select')multiOn=false;if(t==='draw'||t==='pipe'){sel=null;ms=[]}const ck=t==='place'?'cat:'+T[placeType].cat:t;document.querySelectorAll('.tb').forEach(b=>{let on=false;if(b.id==='multiB')on=multiOn;else if(b.dataset.k)on=b.dataset.k.split('|').includes(ck);b.setAttribute('aria-pressed',on)});hintUpd();render();panel()}
+document.querySelectorAll('.tools,#topTools').forEach(n=>n.addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b||b.id==='expB')return;
+ if(b.dataset.act){setLockSel(b.dataset.act==='lock');return}
+ if(b.dataset.m){menuOf(b.dataset.m);return}
  if(b.id==='multiB'){multiOn=!multiOn;setTool('select');return}
  if(b.dataset.el){placeType=b.dataset.el;setTool('place');return}
  if(b.dataset.cat){openLib(b.dataset.cat);return}
  if(b.dataset.t==='draw'){wallDlg();return}
  if(b.dataset.t==='pipe'){pipeDlg();return}
  setTool(b.dataset.t)}));
+function setLockSel(v){const L=ms.length?ms:sel?[sel]:[];if(!L.length){toast('Najprej izberi element');return}snap();for(const x of L){const o=({room:findR,el:findE,photo:findPh,text:findTx,pipe:findPipe})[x.k](x.id);if(o)o.lock=v}changed();toast(v?'Zaklenjeno':'Odklenjeno')}
+function tiles(title,list){modal(`<h3>${esc(title)}</h3><div class="grid">${list.map((x,i)=>`<button class="it" data-i="${i}" style="justify-content:center;min-height:72px">${x.sw?`<span class="pstr" style="width:60px">${x.sw}</span>`:''}${esc(x.n)}</button>`).join('')}</div><div class="btns"><button class="ib" data-close>Zapri</button></div>`);$('#box').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{close();list[+b.dataset.i].fn()})}
+const ECATS=['Ogrevanje','Hlajenje','Vodovod','Kanalizacija','Prezračevanje','Plin'];
+function menuOf(m){
+ if(m==='prostor')return tiles('Izris prostora',[{n:'Stene',fn:wallDlg},{n:'Okno',fn:()=>{placeType='okno';setTool('place')}},{n:'Vrata',fn:()=>{placeType='vrata';setTool('place')}}]);
+ if(m==='elem')return tiles('Elementi',ECATS.map(c=>({n:c,fn:()=>openLib(c)})));
+ if(m==='vert')return tiles('Vertikale',VSYS.map(x=>({n:SYS[x].L,sw:`<i style="border-top:3px ${SYS[x].d?'dashed':'solid'} ${SYS[x].c}"></i>`,fn:()=>{curVert=x;placeType='vert';setTool('place')}})))}
 function toggleFS(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const r=d.documentElement;const f=r.requestFullscreen||r.webkitRequestFullscreen;if(f)Promise.resolve(f.call(r)).catch(()=>toast('Cel zaslon tu ni na voljo'));else toast('Cel zaslon tu ni na voljo')}}
 $('#fsB').onclick=toggleFS;
 function menuDlg(){const rs=D().rooms.filter(r=>r.closed),A=rs.reduce((s,r)=>s+Math.abs(area(r.pts)),0)/1e4;
@@ -735,9 +805,9 @@ $('#projBtn').onclick=projUI;
 
 /* ---------- izvoz: DXF, PNG, ZIP ---------- */
 function dxf(){const o=[],L=(...a)=>o.push(...a.map(String)),X=v=>(v*10).toFixed(1),Y=v=>(-v*10).toFixed(1);
- const lay=[['STENE',7],['PROSTORI',8],['KOTE',8],['ELEMENTI',1],['OZNAKE',5],['FOTO',30],['OPOMBE',3],['PODLOGA',9],...Object.keys(MAT).map((k,i)=>['S_'+k.toUpperCase(),[11,9,254,252,51,51,141,33,9][i]||8]),...Object.keys(SYS).map(k=>['CEV_'+k.toUpperCase(),{hv:5,tv:1,c:6,d:30,p:4,k:34}[k]])];
- L(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,1,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,'0.0',0,'ENDTAB',0,'TABLE',2,'LAYER',70,lay.length);
- for(const[n,c]of lay)L(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS');L(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+ const lay=[['STENE',7],['PROSTORI',8],['KOTE',8],['ELEMENTI',1],['OZNAKE',5],['FOTO',30],['OPOMBE',3],['PODLOGA',9],...Object.keys(MAT).map((k,i)=>['S_'+k.toUpperCase(),[11,9,254,252,51,51,141,33,9][i]||8]),...Object.keys(SYS).map(k=>[SYS[k].ly,SYS[k].aci,SYS[k].lt])];
+ L(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,3,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid line',72,65,73,0,40,'0.0',0,'LTYPE',2,'DASHED2',70,0,3,'Dashed',72,65,73,2,40,'150.0',49,'100.0',49,'-50.0',0,'LTYPE',2,'DASHDOT2',70,0,3,'Dash dot',72,65,73,4,40,'250.0',49,'150.0',49,'-45.0',49,'0.0',49,'-55.0',0,'ENDTAB',0,'TABLE',2,'LAYER',70,lay.length);
+ for(const[n,c,lt]of lay)L(0,'LAYER',2,n,70,0,62,c,6,lt||'CONTINUOUS');L(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
  const pl=(pts,closed,ly)=>{L(0,'POLYLINE',8,ly,66,1,10,'0.0',20,'0.0',30,'0.0',70,closed?1:0);for(const p of pts)L(0,'VERTEX',8,ly,10,X(p.x),20,Y(p.y));L(0,'SEQEND',8,ly)};
  const txt=(s,p,h,ly,rot=0)=>L(0,'TEXT',8,ly,10,X(p.x),20,Y(p.y),40,h,1,String(s).replace(/[\r\n]+/g,' '),50,rot.toFixed(1),72,1,11,X(p.x),21,Y(p.y),73,2);
  for(const r of D().rooms){const wp=wallPolys(r);for(const q of layerQuads(r))if(q.m!=='__')pl(q.q,1,'S_'+q.m.toUpperCase());if(r.closed){pl(wp.inner,1,'STENE');pl(wp.outer,1,'STENE');const c=centroid(r.pts);txt(r.name||'Prostor',c,200,'OZNAKE');txt((Math.abs(area(r.pts))/1e4).toFixed(2)+' m2',add(c,{x:0,y:28}),150,'OZNAKE')}else pl(wp.outline,1,'STENE');
@@ -746,7 +816,7 @@ function dxf(){const o=[],L=(...a)=>o.push(...a.map(String)),X=v=>(v*10).toFixed
   const arcP=(cx,cy,rx,ry,a0,a1,n=24)=>{const r=[];for(let i=0;i<=n;i++){const t2=a0+(a1-a0)*i/n;r.push(tr(cx+rx*Math.cos(t2),cy+ry*Math.sin(t2)))}return r};
   t.draw({rect:(x,y,w,h)=>pl([tr(x,y),tr(x+w,y),tr(x+w,y+h),tr(x,y+h)],1,'ELEMENTI'),line:(a1,b1,x2,y2)=>{const p=tr(a1,b1),q=tr(x2,y2);L(0,'LINE',8,'ELEMENTI',10,X(p.x),20,Y(p.y),11,X(q.x),21,Y(q.y))},circle:(x,y,r)=>{const p=tr(x,y);L(0,'CIRCLE',8,'ELEMENTI',10,X(p.x),20,Y(p.y),40,(r*10).toFixed(1))},ellipse:(x,y,rx,ry)=>pl(arcP(x,y,rx,ry,0,Math.PI*2,32).slice(0,-1),1,'ELEMENTI'),arc:(x,y,r,a0,a1)=>pl(arcP(x,y,r,r,a0,a1,16),0,'ELEMENTI'),text:(s,x,y,h)=>txt(s,tr(x,y),h*10,'ELEMENTI',-e.rot),clear:()=>{}},e.w,e.d);
   const lab=[e.label,elDim(e),e.pw?e.pw+' W':''].filter(Boolean).join(' ');if(lab)txt(lab,tr(0,t.wall?e.d/2+e.w*.5:e.d/2+15),120,'OZNAKE')}
- for(const pp of D().pipes||[]){for(const ln of pipeLines(pp,PSP))pl(ln.L,0,'CEV_'+ln.s.toUpperCase());let bi=0,bl=0;for(let i=0;i<pp.pts.length-1;i++){const l=dist(pp.pts[i],pp.pts[i+1]);if(l>bl){bl=l;bi=i}}if(pp.pts.length>1){const a=pp.pts[bi],b=pp.pts[bi+1],d=unit(sub(b,a));let an=-Math.atan2(d.y,d.x)*180/Math.PI;if(an>90)an-=180;if(an<=-90)an+=180;txt(pipeLabel(pp),add(mul(add(a,b),.5),mul(lnrm(d),-((pp.sys.length-1)/2*PSP+12))),100,'OZNAKE',an)}}
+ for(const pp of D().pipes||[]){for(const ln of pipeLines(pp,PSP))pl(ln.L,0,SYS[ln.s].ly);let bi=0,bl=0;for(let i=0;i<pp.pts.length-1;i++){const l=dist(pp.pts[i],pp.pts[i+1]);if(l>bl){bl=l;bi=i}}if(pp.pts.length>1){const a=pp.pts[bi],b=pp.pts[bi+1],d=unit(sub(b,a));let an=-Math.atan2(d.y,d.x)*180/Math.PI;if(an>90)an-=180;if(an<=-90)an+=180;txt(pipeLabel(pp),add(mul(add(a,b),.5),mul(lnrm(d),-((pp.sys.length-1)/2*PSP+12))),100,'OZNAKE',an)}}
  for(const ph of D().photos){L(0,'CIRCLE',8,'FOTO',10,X(ph.x),20,Y(ph.y),40,120);txt(ph.n,ph,120,'FOTO')}
  for(const t of D().texts)txt(t.t,t,150,'OPOMBE');
  const u=D().under;if(u&&U&&U.ents){const a=(u.rot||0)*Math.PI/180,co=Math.cos(a),si=Math.sin(a),off=new Set(u.off);for(const p of U.ents.polys){if(off.has(p[0]))continue;const pts=[];for(let i=2;i<p.length;i+=2){const x=p[i]*u.s,y=p[i+1]*u.s;pts.push({x:u.x+x*co-y*si,y:u.y+x*si+y*co})}pl(pts,p[1],'PODLOGA')}}
