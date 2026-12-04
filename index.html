@@ -116,6 +116,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .wsum{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
 .pstr{display:flex;flex-direction:column;justify-content:center;gap:4px;width:44px}.pstr i{display:block}
 .panel h2{font-size:17px;margin:0 0 2px;line-height:1.2}
+.panel h2{cursor:grab;touch-action:none;user-select:none}.panel h2::before{content:"⠿ ";color:var(--mut)}.panel.drag{transition:none;opacity:.92}
 .panel .sub{color:var(--mut);font-size:13px;margin:0 0 12px}
 .fld{display:block;margin:0 0 10px}
 .fld>span{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
@@ -875,6 +876,18 @@ async function mkStart(){const p=newP('Vzorec – kotlovnica');p.sample=true;
  p.data.texts.push({id:uid(),x:160,y:205,t:'Plin vstopa skozi severno steno'});await put('proj',p);return p}
 (async()=>{db=await openDB();setTool('select');let ps=[];try{ps=await listP()}catch(e){}const last=lsGet('skica-last');let p=ps.find(x=>x.id===last)||ps[0];if(!p)p=await mkStart();await openP(p)})();
 }
+
+/* premikanje panela: vleci za naslov, dvojni tap na naslov = nazaj spodaj */
+(function(){const el=document.getElementById('panel');let d=null;
+ const put=(x,y)=>{const a=el.parentElement.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;x=Math.max(0,Math.min(a.width-w,x));y=Math.max(52,Math.min(a.height-40,y));Object.assign(el.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto',margin:'0',width:w+'px'});return[x,y]};
+ const reset=()=>{el.removeAttribute('style');try{localStorage.removeItem('skica-ppos')}catch(e){}};
+ try{const v=JSON.parse(localStorage.getItem('skica-ppos')||'null');if(v)new MutationObserver(()=>{if(el.offsetWidth&&!el.style.left){el.style.width=v.w+'px';put(v.x,v.y)}}).observe(el.parentElement,{attributes:true,attributeFilter:['class']})}catch(e){}
+ el.addEventListener('pointerdown',e=>{if(!e.target.closest('h2'))return;const r=el.getBoundingClientRect();d={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};el.setPointerCapture(e.pointerId);el.classList.add('drag');e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const a=el.parentElement.getBoundingClientRect();d.p=put(e.clientX-a.left-d.dx,e.clientY-a.top-d.dy)});
+ const up=e=>{if(!d)return;el.classList.remove('drag');if(d.p)try{localStorage.setItem('skica-ppos',JSON.stringify({x:d.p[0],y:d.p[1],w:el.offsetWidth}))}catch(_){}d=null};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('dblclick',e=>{if(e.target.closest('h2'))reset()});
+})();
 </script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
