@@ -665,16 +665,21 @@ function parseDXF(txt){
  let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(const p of polys)for(let i=2;i<p.length;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);y0=Math.min(y0,p[i+1]);y1=Math.max(y1,p[i+1])}
  for(const p of polys)for(let i=2;i<p.length;i+=2){p[i]=Math.round((p[i]-x0)*10)/10;p[i+1]=Math.round((p[i+1]-y0)*10)/10}
  return{layers:LY,polys,w:x1-x0,h:y1-y0}}
+const PDFC={};
+/* stran PDF se izriše šele, ko jo prvič odpreš (hiter uvoz) */
+async function renderPdfPage(u,i){const p=u.pages[i];if(p.r)return;const lib=await pdfjs();let pdf=PDFC[u.pdf];if(!pdf){const b=await get('img',u.pdf);pdf=PDFC[u.pdf]=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise}
+ const pg=await pdf.getPage(i+1),vp=pg.getViewport({scale:u.psc}),c=document.createElement('canvas');c.width=p.pw;c.height=p.ph;const g=c.getContext('2d',{alpha:false});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+ await pg.render({canvasContext:g,viewport:vp,annotationMode:0,intent:'display'}).promise;const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));await put('img',b,p.k);p.r=1;c.width=c.height=0;pg.cleanup()}
 async function importUnder(file){const nm=file.name,ext=nm.split('.').pop().toLowerCase();toast('Uvažam '+nm+' …');
  try{let u={key:'u-'+uid(),name:nm,op:.45,lock:false,vis:true,rot:0,off:[]},blob;
   const cx=(W/2-V.ox)/V.z,cy=(H/2-V.oy)/V.z;
   if(ext==='dxf'){const d=parseDXF(await file.text());u.kind='dxf';u.s=1;u.w=d.w;u.h=d.h;u.layers=d.layers;blob=new Blob([JSON.stringify({layers:d.layers,polys:d.polys})],{type:'application/json'})}
   else{let bmp,cmPx;
-   if(ext==='pdf'){const lib=await pdfjs(),pdf=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,n=Math.min(pdf.numPages,40);if(pdf.numPages>40)toast('PDF ima '+pdf.numPages+' strani – uvažam prvih 40');
-    let mx=0;for(let i=1;i<=n;i++){const v=(await pdf.getPage(i)).getViewport({scale:1});mx=Math.max(mx,v.width,v.height)}
-    const sc=Math.min((n>10?3000:4200)/mx,8);u.pages=[];
-    for(let i=1;i<=n;i++){if(n>1)toast('Uvažam stran '+i+' / '+n+' …');const pg=await pdf.getPage(i),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:vp}).promise;const b=await new Promise(r=>c.toBlob(r,'image/png')),k=u.key+(i>1?'-p'+i:'');await put('img',b,k);u.pages.push({k,pw:c.width,ph:c.height});c.width=c.height=0}
-    u.pi=0;bmp={width:u.pages[0].pw,height:u.pages[0].ph};blob=null;if(uOpt.scale)cmPx=2.54/72*uOpt.scale/sc;if(n<2)delete u.pages}
+   if(ext==='pdf'){const lib=await pdfjs(),buf=await file.arrayBuffer(),pdf=await lib.getDocument({data:new Uint8Array(buf.slice(0))}).promise,n=Math.min(pdf.numPages,60);
+    let mx=0;const vs=[];for(let i=1;i<=n;i++){const v=(await pdf.getPage(i)).getViewport({scale:1});vs.push(v);mx=Math.max(mx,v.width,v.height)}
+    const sc=Math.min(3200/mx,6);u.psc=sc;u.pdf=u.key+'-pdf';await put('img',new Blob([buf],{type:'application/pdf'}),u.pdf);PDFC[u.pdf]=pdf;
+    u.pages=vs.map((v,i)=>({k:u.key+(i?'-p'+(i+1):''),pw:Math.round(v.width*sc),ph:Math.round(v.height*sc),r:0}));
+    await renderPdfPage(u,0);u.pi=0;bmp={width:u.pages[0].pw,height:u.pages[0].ph};blob=null;if(uOpt.scale)cmPx=2.54/72*uOpt.scale/sc}
    else{const b=await createImageBitmap(file),s=Math.min(1,4096/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));bmp={width:c.width,height:c.height}}
    u.kind='img';u.s=cmPx||1000/bmp.width;u.w=bmp.width*u.s;u.h=bmp.height*u.s;u.px=[bmp.width,bmp.height];u.needCal=!cmPx}
   u.x=Math.round(cx-u.w/2);u.y=Math.round(cy-u.h/2);if(blob)await put('img',blob,u.key);snap();D().under=u;await loadUnder();changed();fit();
@@ -682,7 +687,7 @@ async function importUnder(file){const nm=file.name,ext=nm.split('.').pop().toLo
  catch(e){console.error(e);toast(ext==='pdf'?'PDF-ja ni bilo mogoče odpreti (rabiš internet za prvi uvoz)':ext==='dxf'?'DXF-ja ni bilo mogoče prebrati – shrani ga kot ASCII DXF':'Datoteke ni bilo mogoče odpreti')}}
 $('#underIn').addEventListener('change',()=>{const f=$('#underIn').files[0];if(f)importUnder(f)});
 function underPanel(){const el=$('#panel'),u=D().under;
- if(!u){el.innerHTML=`<h2>Podloga</h2><p class="sub">Arhitektov tloris pod tvojo risbo</p><div class="help"><p><b>PDF</b> – uvozijo se vse strani, med njimi preklapljaš; izbereš merilo; če merila ne poznaš, ga po uvozu kalibriraš z eno znano koto.</p><p><b>DXF</b> – uvozi se v pravem merilu, s sloji. DWG v ZWCAD-u shrani kot DXF.</p><p><b>Slika</b> – fotka ali sken načrta, nato kalibracija.</p></div><div class="row"><label class="fld"><span>Merilo PDF</span><select id="uSc">${[[0,'Ne vem – kalibriram'],[20,'1:20'],[25,'1:25'],[50,'1:50'],[100,'1:100'],[200,'1:200']].map(([v,t])=>`<option value="${v}" ${v===uOpt.scale?'selected':''}>${t}</option>`).join('')}</select></label></div><div class="btns"><button class="ib pri" id="uIn">Uvozi PDF, DXF ali sliko</button></div>`;
+ if(!u){el.innerHTML=`<h2>Podloga</h2><p class="sub">Arhitektov tloris pod tvojo risbo</p><div class="help"><p><b>PDF</b> – uvozi se hitro, strani se izrišejo, ko jih odpreš; izbereš merilo; če merila ne poznaš, ga po uvozu kalibriraš z eno znano koto.</p><p><b>DXF</b> – uvozi se v pravem merilu, s sloji. DWG v ZWCAD-u shrani kot DXF.</p><p><b>Slika</b> – fotka ali sken načrta, nato kalibracija.</p></div><div class="row"><label class="fld"><span>Merilo PDF</span><select id="uSc">${[[0,'Ne vem – kalibriram'],[20,'1:20'],[25,'1:25'],[50,'1:50'],[100,'1:100'],[200,'1:200']].map(([v,t])=>`<option value="${v}" ${v===uOpt.scale?'selected':''}>${t}</option>`).join('')}</select></label></div><div class="btns"><button class="ib pri" id="uIn">Uvozi PDF, DXF ali sliko</button></div>`;
   $('#uSc').onchange=e=>uOpt.scale=+e.target.value;$('#uIn').onclick=()=>{$('#underIn').value='';$('#underIn').click()};return}
  let h=`<h2>Podloga</h2><p class="sub">${esc(u.name)}</p>`;if(u.pages&&u.pages.length>1&&!cal)h+=`<div class="btns"><button class="ib" id="uPp" ${u.pi?'':'disabled'}>◀</button><button class="ib" id="uPs" style="flex:1">Stran ${u.pi+1} / ${u.pages.length}</button><button class="ib" id="uPn" ${u.pi<u.pages.length-1?'':'disabled'}>▶</button></div>`;
  if(cal){h+=`<div class="sec"><h2>Kalibracija</h2>${cal.b?`<p class="sub">Razdalja med točkama na podlogi: ${fm(dist(cal.a,cal.b))} m</p>${f('Prava razdalja [cm]','cD','','number','placeholder="npr. 450"')}<div class="btns"><button class="ib pri" id="cOk">Uporabi</button><button class="ib" id="cX">Prekliči</button></div>`:`<p class="sub">Tapni ${cal.a?'<b>drugo</b>':'<b>prvo</b>'} točko znane mere (npr. konca kotirane stene). Povečaj za natančnost.</p><div class="btns"><button class="ib" id="cX">Prekliči</button></div>`}</div>`}
@@ -699,10 +704,10 @@ function underPanel(){const el=$('#panel'),u=D().under;
  B('uVis',()=>{snap();u.vis=!u.vis;changed()});B('uLk',()=>{snap();u.lock=!u.lock;changed()});
  const rot=d=>{snap();const c={x:u.x,y:u.y};u.rot=((u.rot||0)+d+360)%360;changed()};B('uRl',()=>rot(-90));B('uRr',()=>rot(90));
  el.querySelectorAll('[data-ly]').forEach(c=>c.onchange=()=>{const i=+c.dataset.ly;u.off=c.checked?u.off.filter(x=>x!==i):[...u.off,i];changed()});
- const goPg=i=>{if(!u.pages)return;i=clamp(i,0,u.pages.length-1);if(i===u.pi)return;const p=u.pages[i];u.pi=i;u.key=p.k;u.px=[p.pw,p.ph];u.w=p.pw*u.s;u.h=p.ph*u.s;changed()};
+ const goPg=async i=>{if(!u.pages)return;i=clamp(i,0,u.pages.length-1);if(i===u.pi)return;const p=u.pages[i];if(u.pdf&&!p.r){toast('Pripravljam stran '+(i+1)+' …');try{await renderPdfPage(u,i)}catch(e){console.error(e);toast('Strani ni bilo mogoče izrisati (rabiš internet)');return}snap()}u.pi=i;u.key=p.k;u.px=[p.pw,p.ph];u.w=p.pw*u.s;u.h=p.ph*u.s;changed()};
  B('uPp',()=>goPg(u.pi-1));B('uPn',()=>goPg(u.pi+1));B('uPs',()=>{const v=prompt('Pojdi na stran (1–'+u.pages.length+')',u.pi+1);if(v)goPg(parseInt(v)-1)});
  B('uRe',()=>{$('#underIn').value='';$('#underIn').click()});B('uDel',()=>{snap();for(const k of underKeys(u))del('img',k);delete D().under;U=null;changed()})}
-function underKeys(u){return u?(u.pages?u.pages.map(p=>p.k):[u.key]):[]}
+function underKeys(u){return u?(u.pages?u.pages.filter(p=>p.r!==0).map(p=>p.k).concat(u.pdf?[u.pdf]:[]):[u.key]):[]}
 function underCorners(u){const a=(u.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),w=U&&U.img?U.img.width*u.s:u.w,h=U&&U.img?U.img.height*u.s:u.h;return[[0,0],[w,0],[w,h],[0,h]].map(([x,y])=>({x:u.x+x*c-y*s,y:u.y+x*s+y*c}))}
 function drawUnder(c,C,z){const u=D().under;if(!u||!u.vis||!U||(!U.img&&!U.ents))return;c.save();c.globalAlpha=u.op;c.translate(u.x,u.y);c.rotate((u.rot||0)*Math.PI/180);c.scale(u.s,u.s);
  if(U.img)c.drawImage(U.img,0,0);else{const off=new Set(u.off);c.strokeStyle=C.under;c.lineWidth=1.1/(z*u.s);c.beginPath();for(const p of U.ents.polys){if(off.has(p[0]))continue;c.moveTo(p[2],p[3]);for(let i=4;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);if(p[1])c.closePath()}c.stroke()}c.restore()}
