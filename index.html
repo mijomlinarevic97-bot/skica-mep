@@ -669,7 +669,7 @@ const PDFC={};
 /* stran PDF se izriše šele, ko jo prvič odpreš (hiter uvoz) */
 async function pdfDoc(u){let pdf=PDFC[u.pdf];if(!pdf){const lib=await pdfjs(),b=await get('img',u.pdf);pdf=PDFC[u.pdf]=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer()),disableFontFace:false}).promise}return pdf}
 /* q=1 hiter predogled (~1400 px), q=2 polna ostrina; slika se vedno riše v polni velikosti strani */
-async function renderPdfPage(u,i,q=2){const p=u.pages[i];if((p.r||0)>=q)return;const pdf=await pdfDoc(u),pg=await pdf.getPage(i+1),f=q===1?Math.min(1,1400/Math.max(p.pw,p.ph)):1,vp=pg.getViewport({scale:u.psc*f}),c=document.createElement('canvas');c.width=Math.round(p.pw*f);c.height=Math.round(p.ph*f);const g=c.getContext('2d',{alpha:false});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+async function renderPdfPage(u,i,q=2){const p=u.pages[i];if((p.r||0)>=q)return;const pdf=await pdfDoc(u),pg=await pdf.getPage(i+1),f=Math.min((q===1?1400:4096)/Math.max(p.pw,p.ph),4/u.psc),vp=pg.getViewport({scale:u.psc*f}),c=document.createElement('canvas');c.width=Math.round(p.pw*f);c.height=Math.round(p.ph*f);const g=c.getContext('2d',{alpha:false});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
  await pg.render({canvasContext:g,viewport:vp,annotationMode:0}).promise;const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));await put('img',b,p.k);p.r=q;c.width=c.height=0;pg.cleanup()}
 let sharpQ=Promise.resolve();
 function sharpen(u,i){sharpQ=sharpQ.then(async()=>{try{if(!u.pages||(u.pages[i].r||0)>=2)return;await renderPdfPage(u,i,2);if(D().under===u&&u.key===u.pages[i].k)await loadUnder();save()}catch(e){console.error(e)}})}
